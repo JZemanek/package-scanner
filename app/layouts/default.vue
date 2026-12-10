@@ -1,8 +1,10 @@
 import { NavbarMenu } from '../../.nuxt/components';
 <template>
-    <div class="wrapper">
+    <div>
         <NavbarMenu />
-        <slot />
+        <div class="wrapper">
+            <slot />
+        </div>
     </div>
 </template>
 
@@ -11,5 +13,11 @@ import { NavbarMenu } from '../../.nuxt/components';
 </script>
 
 <style scoped>
-
+.wrapper {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
 </style>

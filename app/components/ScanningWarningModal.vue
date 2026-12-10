@@ -27,19 +27,29 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button class="modal-btn">Beru na vědomí</button>
+            <button type="button" class="modal-btn" @click="closeModal">Beru na vědomí</button>
             <a href="https://vcelikramek.cz?obj=123456789" target="_blank" class="modal-btn">Nastavit stav</a>
         </div>
-        <audio src="../assets/warning_sound.wav" autoplay="true" />
+        <audio autoplay>
+        <source src="../assets/warning_sound.wav" type="audio/wav" >
+        </audio>
     </div>
 </template>
 
 <script setup lang="ts">
 
 const props = defineProps<{
-    orderNumber: number;
-    shipmentNumber: string
+    orderNumber: number | null;
+    shipmentNumber: string | null
 }>();
+
+const emit = defineEmits<{
+    close: []
+}>();
+
+const closeModal = () => {
+    emit('close');
+};
 
 </script>
 

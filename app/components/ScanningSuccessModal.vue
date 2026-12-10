@@ -23,14 +23,17 @@
                 </text>
             </svg>
         </div>
+        <audio autoplay>
+            <source src="../assets/success_sound.mp3" type="audio/mp3">
+        </audio>
     </div>
 </template>
 
 <script setup lang="ts">
 
 const props = defineProps<{
-    orderNumber: number;
-    shipmentNumber: string
+    orderNumber: number | null;
+    shipmentNumber: string | null
 }>();
 
 

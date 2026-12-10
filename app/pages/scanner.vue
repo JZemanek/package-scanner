@@ -1,10 +1,49 @@
 <template>
     <div class="wrapper">
+
         <button @click="showSuccessModal">Show success modal</button>
-        <div v-if="isAlertShow || isSuccessShow || isStatusWarnShow" class="overlay"></div>
-        <ScanningAlertModal v-if="isAlertShow" :order-number="orderNumber" />
+        <button @click="showWarningModal">Show Warning modal</button>
+        <button @click="showAlertModal">Show alert modal</button>
+        <div v-if="isAlertShow || isSuccessShow || isStatusWarnShow" class="overlay" />
+        <div class="scan-input-wrapper">
+            <div class="input-mode-wrapper">
+                <input id="scan-mode-switch" type="radio" name="isManualSelectActive" value="false" checked
+                    @change="isManualSearch = false">
+                <label id="scan-mode-label" for="scan-mode-switch">Sken</label>
+
+                <input id="manual-mode-switch" type="radio" name="isManualSelectActive" value="true"
+                    @change="isManualSearch = true">
+                <label id="manual-mode-label" for="manual-mode-switch">Ručně</label>
+            </div>
+            <div class="input-mode-wrapper">
+                <input id="shipment-code-input" type="text" name="shipment-code" placeholder="Kód zásilky" autofocus
+                    @input="console.log('INPUT')">
+                <button class="search-btn" :style="isManualSearch === false ? 'display: none' : ''">Hledat</button>
+            </div>
+        </div>
+        <table class="today-packages-table">
+            <thead>
+                <tr>
+                    <th>Číslo zásilky</th>
+                    <th>Číslo objednávky</th>
+                    <th>Datum objednávky</th>
+                    <th>Datum skenování</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="pckg in packages" :key="pckg.packageNo">
+                    <td>{{ pckg.packageNo }}</td>
+                    <td>{{ pckg.orderNo }}</td>
+                    <td>{{`${pckg.orderDate.toLocaleDateString()} ${pckg.orderDate.toLocaleTimeString()}` }}</td>
+                    <td>{{`${pckg.scanDate.toLocaleDateString()} ${pckg.scanDate.toLocaleTimeString()}` }}</td>
+                </tr>
+            </tbody>
+        </table>
+        <ScanningAlertModal v-if="isAlertShow" :order-number="orderNumber" :shipment-number="shipmentNumber!"
+            :order-date="orderDate" :order-status-date="orderStatusDate" @close="isAlertShow = false" />
         <ScanningSuccessModal v-if="isSuccessShow" :order-number="orderNumber" :shipment-number="shipmentNumber" />
-        <ScanningWarningModal v-if="isStatusWarnShow" :order-number="orderNumber" :shipment-number="shipmentNumber" />
+        <ScanningWarningModal v-if="isStatusWarnShow" :order-number="orderNumber" :shipment-number="shipmentNumber"
+            @close="isStatusWarnShow = false" />
     </div>
 </template>
 
@@ -13,23 +52,63 @@ import ScanningAlertModal from '~/components/ScanningAlertModal.vue';
 import ScanningSuccessModal from '~/components/ScanningSuccessModal.vue';
 import ScanningWarningModal from '~/components/ScanningWarningModal.vue';
 
-const orderNumber = ref<number>(123456789);
-const shipmentNumber = ref<string>('123456789123')
+type scannedPackage = {
+    packageNo: string,
+    orderNo: number,
+    orderDate: Date,
+    scanDate: Date
+};
+
+const isManualSearch = ref<boolean>(false);
+
+const orderNumber = ref<number | null>(123456789);
+const shipmentNumber = ref<string | null>('123456789123')
+const orderDate = ref<string | null>('10.12.2026');
+const orderStatusDate = ref<string | null>('12.12.2026');
 
 const isAlertShow = ref<boolean>(false);
 const isSuccessShow = ref<boolean>(false);
 const isStatusWarnShow = ref<boolean>(false);
 
+const packages: scannedPackage[] = [
+    {
+        packageNo: 'DE978546132',
+        orderNo: 89745678,
+        orderDate: new Date('5.12.2026 13:45'),
+        scanDate: new Date('10.12.2026 9:28')
+    }
+]
 
-    const showSuccessModal = async () => {
-        // const data = await getData(); // get data by api
-        // orderNumber.value = data.orderNumber;
-        // shipmentNumber.value = data.shipmentNumber;
-        isStatusWarnShow.value = true;
-        setTimeout(() => {
-            isSuccessShow.value = false;
-        }, 5000)
-    };
+
+const showSuccessModal = async () => {
+    // const data = await getData(); // get data by api
+    // orderNumber.value = data.orderNumber;
+    // shipmentNumber.value = data.shipmentNumber;
+    isAlertShow.value = false;
+    isStatusWarnShow.value = false;
+    isSuccessShow.value = true;
+    setTimeout(() => {
+        isSuccessShow.value = false;
+    }, 5000)
+};
+
+const showWarningModal = async () => {
+    // const data = await getData(); // get data by api
+    // orderNumber.value = data.orderNumber;
+    // shipmentNumber.value = data.shipmentNumber;
+    isAlertShow.value = false;
+    isStatusWarnShow.value = true;
+    isSuccessShow.value = false;
+};
+
+const showAlertModal = async () => {
+    // const data = await getData(); // get data by api
+    // orderNumber.value = data.orderNumber;
+    // shipmentNumber.value = data.shipmentNumber;
+    isAlertShow.value = true;
+    isStatusWarnShow.value = false;
+    isSuccessShow.value = false;
+};
 
 
 </script>
@@ -41,6 +120,7 @@ const isStatusWarnShow = ref<boolean>(false);
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
 }
 
 .overlay {
@@ -51,5 +131,142 @@ const isStatusWarnShow = ref<boolean>(false);
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
     z-index: 998;
+}
+
+.scan-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+}
+
+
+.input-mode-wrapper {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+}
+
+#shipment-code-input {
+    padding: 0.6rem 0.8rem;
+    width: 350px;
+    border-radius: 50px;
+    border: 1px solid var(--color-primary);
+    background-color: transparent;
+    outline: none;
+    font-size: 1.1rem;
+    background-color: #ffc20b18;
+}
+
+#shipment-code-input:focus {
+    box-shadow: 0 0 10px 0 var(--color-primary);
+}
+
+.input-mode-wrapper input[type=radio] {
+    position: absolute;
+    width: 0;
+    height: 0;
+    top: 0;
+    left: 0;
+}
+
+#scan-mode-label,
+#manual-mode-label {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-primary);
+    border-radius: 10px;
+    width: 80px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #ffc20b38;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+    cursor: pointer;
+
+    font-size: 1.1rem;
+}
+
+#scan-mode-label {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+#manual-mode-label {
+    border-bottom-left-radius: 0;
+    border-top-left-radius: 0;
+}
+
+#scan-mode-switch:checked+#scan-mode-label,
+#manual-mode-switch:checked+#manual-mode-label {
+    background-color: var(--color-primary);
+    box-shadow: 0 0 10px 0 var(--color-primary);
+}
+
+.search-btn {
+    position: relative;
+    background-color: transparent;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--color-warning);
+    border-radius: 10px;
+    box-shadow: 0 0 5px 0 var(--color-warning);
+    color: var(--color-warning);
+    font-weight: bold;
+    width: fit-content;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.5rem;
+    transition: color 0.3s ease;
+    margin-left: 1rem;
+}
+
+a.search-btn {
+    text-decoration: none;
+}
+
+.search-btn:hover {
+    color: #FFFFFF;
+}
+
+.search-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-warning);
+    border-radius: 10px;
+    transform-origin: left bottom;
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+    z-index: -1;
+}
+
+.search-btn:hover::after {
+    transform: scaleX(1);
+}
+
+.today-packages-table{
+    width: 100%;
+    max-width: 1200px;
+    border-collapse: collapse;
+}
+
+.today-packages-table th,
+.today-packages-table td {
+    padding: 0.4rem;
+    text-align: center;
+}
+
+.today-packages-table tr{
+    border-bottom: 1px solid #000;
 }
 </style>
