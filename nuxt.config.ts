@@ -10,6 +10,7 @@ export default defineNuxtConfig({
     "nuxt-http-client-hints",
     "nuxt-charts",
     "nuxt-security",
+    "@pinia/nuxt"
   ],
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },

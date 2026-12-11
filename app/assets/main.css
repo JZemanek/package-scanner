@@ -3,11 +3,25 @@
     --text-primary: #1A1A1A;
     --text-secondary: #6C6C6C;
 
-    --color-primary: #FFC30B;
+    --color-primary-vk: #FFC30B;
+    --color-primary-fs: #63110E;
+
+    --color-primary-vk-alpha: rgba(255, 194, 11, 0.2);
+    --color-primary-fs-alpha: rgba(99, 17, 14, 0.2);
 
     --color-success: #22c55e;
     --color-warning: #eab308;
     --color-alert: #ef4444;
+}
+
+html[data-eshop='0'] {
+    --color-primary: #FFC30B;
+    --color-primary-alpha: rgba(255, 194, 11, 0.2);
+}
+
+html[data-eshop='1'] {
+    --color-primary: #63110E;
+    --color-primary-alpha: rgba(99, 17, 14, 0.2)
 }
 
 * {

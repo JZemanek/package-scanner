@@ -16,8 +16,8 @@
                 <label id="manual-mode-label" for="manual-mode-switch">Ručně</label>
             </div>
             <div class="input-mode-wrapper">
-                <input id="shipment-code-input" type="text" name="shipment-code" placeholder="Kód zásilky" autofocus
-                    @input="console.log('INPUT')">
+                <input id="shipment-code-input" ref="shipmentInput" v-model="shipmentNumber" type="text"
+                    name="shipment-code" placeholder="Kód zásilky" autofocus @input="console.log('INPUT')">
                 <button class="search-btn" :style="isManualSearch === false ? 'display: none' : ''">Hledat</button>
             </div>
         </div>
@@ -34,16 +34,16 @@
                 <tr v-for="pckg in packages" :key="pckg.packageNo">
                     <td>{{ pckg.packageNo }}</td>
                     <td>{{ pckg.orderNo }}</td>
-                    <td>{{`${pckg.orderDate.toLocaleDateString()} ${pckg.orderDate.toLocaleTimeString()}` }}</td>
-                    <td>{{`${pckg.scanDate.toLocaleDateString()} ${pckg.scanDate.toLocaleTimeString()}` }}</td>
+                    <td>{{ `${pckg.orderDate.toLocaleDateString()} ${pckg.orderDate.toLocaleTimeString()}` }}</td>
+                    <td>{{ `${pckg.scanDate.toLocaleDateString()} ${pckg.scanDate.toLocaleTimeString()}` }}</td>
                 </tr>
             </tbody>
         </table>
         <ScanningAlertModal v-if="isAlertShow" :order-number="orderNumber" :shipment-number="shipmentNumber!"
-            :order-date="orderDate" :order-status-date="orderStatusDate" @close="isAlertShow = false" />
+            :order-date="orderDate" :order-status-date="orderStatusDate" @close="closeModal" />
         <ScanningSuccessModal v-if="isSuccessShow" :order-number="orderNumber" :shipment-number="shipmentNumber" />
         <ScanningWarningModal v-if="isStatusWarnShow" :order-number="orderNumber" :shipment-number="shipmentNumber"
-            @close="isStatusWarnShow = false" />
+            @close="closeModal" />
     </div>
 </template>
 
@@ -59,12 +59,16 @@ type scannedPackage = {
     scanDate: Date
 };
 
+const eshopStore = useSelectedEshop();
+
 const isManualSearch = ref<boolean>(false);
 
 const orderNumber = ref<number | null>(123456789);
-const shipmentNumber = ref<string | null>('123456789123')
+const shipmentNumber = ref<string | null>('')
 const orderDate = ref<string | null>('10.12.2026');
 const orderStatusDate = ref<string | null>('12.12.2026');
+
+const shipmentInput = ref<HTMLInputElement | null>(null);
 
 const isAlertShow = ref<boolean>(false);
 const isSuccessShow = ref<boolean>(false);
@@ -76,8 +80,27 @@ const packages: scannedPackage[] = [
         orderNo: 89745678,
         orderDate: new Date('5.12.2026 13:45'),
         scanDate: new Date('10.12.2026 9:28')
+    },
+    {
+        packageNo: 'DE978546132',
+        orderNo: 89745678,
+        orderDate: new Date('5.12.2026 13:45'),
+        scanDate: new Date('10.12.2026 9:28')
+    },
+    {
+        packageNo: 'DE978546132',
+        orderNo: 89745678,
+        orderDate: new Date('5.12.2026 13:45'),
+        scanDate: new Date('10.12.2026 9:28')
+    },
+    {
+        packageNo: 'DE978546132',
+        orderNo: 89745678,
+        orderDate: new Date('5.12.2026 13:45'),
+        scanDate: new Date('10.12.2026 9:28')
     }
 ]
+
 
 
 const showSuccessModal = async () => {
@@ -89,7 +112,9 @@ const showSuccessModal = async () => {
     isSuccessShow.value = true;
     setTimeout(() => {
         isSuccessShow.value = false;
-    }, 5000)
+    }, 5000);
+    shipmentInput.value?.focus();
+    shipmentNumber.value = '';
 };
 
 const showWarningModal = async () => {
@@ -108,6 +133,14 @@ const showAlertModal = async () => {
     isAlertShow.value = true;
     isStatusWarnShow.value = false;
     isSuccessShow.value = false;
+};
+
+const closeModal = () => {
+    isAlertShow.value = false;
+    isStatusWarnShow.value = false;
+    isSuccessShow.value = false;
+    shipmentInput.value?.focus();
+    shipmentNumber.value = '';
 };
 
 
@@ -160,7 +193,7 @@ const showAlertModal = async () => {
     background-color: transparent;
     outline: none;
     font-size: 1.1rem;
-    background-color: #ffc20b18;
+    background-color: var(--color-primary-alpha);
 }
 
 #shipment-code-input:focus {
@@ -184,7 +217,7 @@ const showAlertModal = async () => {
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    background-color: #ffc20b38;
+    background-color: var(--color-primary-alpha);
     transition: background-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
     cursor: pointer;
 
@@ -205,16 +238,17 @@ const showAlertModal = async () => {
 #manual-mode-switch:checked+#manual-mode-label {
     background-color: var(--color-primary);
     box-shadow: 0 0 10px 0 var(--color-primary);
+    color: #ffffff
 }
 
 .search-btn {
     position: relative;
     background-color: transparent;
     padding: 0.6rem 0.8rem;
-    border: 1px solid var(--color-warning);
+    border: 1px solid var(--color-primary);
     border-radius: 10px;
-    box-shadow: 0 0 5px 0 var(--color-warning);
-    color: var(--color-warning);
+    box-shadow: 0 0 5px 0 var(--color-primary);
+    color: var(--color-primary);
     font-weight: bold;
     width: fit-content;
     cursor: pointer;
@@ -242,7 +276,7 @@ a.search-btn {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: var(--color-warning);
+    background-color: var(--color-primary);
     border-radius: 10px;
     transform-origin: left bottom;
     transform: scaleX(0);
@@ -254,7 +288,7 @@ a.search-btn {
     transform: scaleX(1);
 }
 
-.today-packages-table{
+.today-packages-table {
     width: 100%;
     max-width: 1200px;
     border-collapse: collapse;
@@ -266,7 +300,27 @@ a.search-btn {
     text-align: center;
 }
 
-.today-packages-table tr{
+.today-packages-table tr {
     border-bottom: 1px solid #000;
+    transition: all 0.3s ease;
+}
+
+.today-packages-table tr:nth-of-type(even) {
+    background-color: var(--color-primary-alpha);
+}
+
+.today-packages-table tbody tr{
+    position: relative;
+}
+
+.today-packages-table tbody tr:hover::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease-in-out;
 }
 </style>

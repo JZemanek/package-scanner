@@ -1,4 +1,4 @@
-import { NavbarMenu } from '../../.nuxt/components';
+import { NavbarMenu, Html } from '../../.nuxt/components';
 <template>
     <div>
         <NavbarMenu />
@@ -9,7 +9,6 @@ import { NavbarMenu } from '../../.nuxt/components';
 </template>
 
 <script setup lang="ts">
-
 </script>
 
 <style scoped>

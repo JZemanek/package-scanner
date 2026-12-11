@@ -12,16 +12,32 @@
                 <router-link class="navbar-link" to="scanner">Skenování</router-link>
             </li>
         </ul>
+        <div class="eshop-switch-wrapper">
+            <input id="switch-vk" type="radio" class="eshop-switch" name="eshop-select" checked @change="changeSelectedEshop(0)">
+            <label for="switch-vk" class="switch-label">Včelí krámek</label>
+
+            <input id="switch-fs" type="radio" class="eshop-switch" name="eshop-select" @change="changeSelectedEshop(1)">
+            <label for="switch-fs" class="switch-label">Formy svíčky</label>
+        </div>
     </nav>
 </template>
 
 <script setup lang="ts">
+const eshopStore = useSelectedEshop();
+
+const changeSelectedEshop = (eshopId: number) => {
+    if(eshopId !== 0 && eshopId !== 1){
+        return;
+    }
+    eshopStore.setEshopId(eshopId);
+}
 
 </script>
 
 <style scoped>
 @media screen and (min-width: 768px) {
     .navbar {
+        position: relative;
         display: flex;
         flex-direction: row;
         justify-content: flex-start;
@@ -76,5 +92,58 @@
     .navbar-link:hover::after {
         transform: scaleX(1);
     }
+
+    .eshop-switch-wrapper {
+        position: absolute;
+        top: 0;
+        right: 2rem;
+        height: 60px;
+        width: fit-content;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .eshop-switch {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .eshop-switch+.switch-label {
+        padding: 0.4rem 0.6rem;
+        border-radius: 10px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+        cursor: pointer;
+    }
+
+    .eshop-switch#switch-vk + .switch-label{
+       border: 1px solid rgba(255,194,11,0.2); 
+       background-color: rgba(255,194,11,0.2);
+       border-top-right-radius: 0;
+       border-bottom-right-radius: 0;
+    }
+
+    .eshop-switch#switch-fs+.switch-label {
+        border: 1px solid rgba(99, 17, 14,0.2);
+        background-color: rgba(99, 17, 14,0.4);
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .eshop-switch#switch-vk:checked + .switch-label {
+        background-color: var(--color-primary-vk);
+    }
+
+    .eshop-switch#switch-fs:checked + .switch-label {
+        background-color: var(--color-primary-fs);
+        color: #FFFFFF;
+    }
+
 }
 </style>
