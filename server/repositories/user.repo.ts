@@ -1,10 +1,31 @@
-import type { User } from '../../shared/user.type.ts'
-import database from '../utils/db';
+import type { CreateUserDbData } from "~~/server/types/user.type";
+import database from "~~/server/utils/db";
 
-export const findUserByUsername = async (username: string) => {
-    const db = database;
-    const query = `SELECT uuid, fullName, role, username, created_at, updated_at, password FROM users WHERE username = ?`;
+export const findUserByUsername = (username: string) => {
+  const query = `SELECT 
+        uuid,
+        full_name AS fullName,
+        role,
+        username,
+        created_at AT createdAt,
+        updated_at AS updatedAT,
+        password_hash
+        FROM users WHERE username = ?`;
 
-    const result = db.prepare(query).all(username);
+  const result = database.prepare(query).get(username);
+};
 
+export const addNewUser = (data: CreateUserDbData) => {
+  const query = `INSERT INTO users VALUES(?,?,?,?,?);`;
+
+  const stmt = database.prepare(query);
+  const result = stmt.run(
+    data.uuid,
+    data.fullName,
+    data.role,
+    data.username,
+    data.passwordHash,
+  );
+
+  return result.changes === 1;
 };
