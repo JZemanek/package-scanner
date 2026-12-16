@@ -1,6 +1,6 @@
 import database from "~~/server/utils/db";
 
-export const findLastSyncByEshopId = (eshopId: string): number => {
+/* export const findLastSyncByEshopId = (eshopId: string): number => {
   const query = `
     SELECT last_successful_sync AS lastSync
     FROM sync_state
@@ -18,9 +18,9 @@ export const findLastSyncByEshopId = (eshopId: string): number => {
   }
 
   return Number(result.lastSync);
-};
+}; */
 
-export const updateSync = (eshopId: string, newSyncUnix: number): void => {
+/* export const updateSync = (eshopId: string, newSyncUnix: number): void => {
   const query = `
         UPDATE sync_state
         SET last_successful_sync = ?,
@@ -37,3 +37,4 @@ export const updateSync = (eshopId: string, newSyncUnix: number): void => {
     );
   }
 };
+ */

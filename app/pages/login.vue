@@ -6,6 +6,8 @@ import { LoginForm } from '../../.nuxt/components';
 </template>
 
 <script setup lang="ts">
+import { loginByUsernameApi } from '~/api/auth.api';
+
 type LoginData = {
     username: string,
     password: string
@@ -16,8 +18,8 @@ definePageMeta({
 });
 
 
-const login = (data: LoginData) => {
-    
+const login = async (data: LoginData) => {
+await loginByUsernameApi(data);
 };
 </script>
 

@@ -6,6 +6,6 @@ export type Eshop = {
 };
 
 export type EshopCreate = {
-  uuid: string;
   eshopName: string;
+  eshopColor: string;
 };

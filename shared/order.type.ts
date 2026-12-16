@@ -284,6 +284,7 @@ export type LocalDbOrder = {
     invoiceUrl: string | null,
     
     scanned: boolean,
+    userId: string | null,
     
     orderDate: Date,
     scanDate: Date | null,

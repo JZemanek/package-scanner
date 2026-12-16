@@ -1,16 +1,23 @@
 <template>
-
-        <form class="login-form" @e.prevent="login">
+    <div class="login-wrapper">
+        <form @submit.prevent="login">
             <div class="form-header">
                 <img src="../assets/package-scanner-logo.svg" alt="Package Scanner App" w="100">
             </div>
-            <input id="login-input" v-model="formData.username" type="text" placeholder="Login">
+            <input id="login-input" v-model="formData.username" type="text" placeholder="Login" autocomplete="username"
+                required>
 
-            <input id="password-input" v-model="formData.password" type="password" placeholder="Heslo">
-            
+            <input id="password-input" v-model="formData.password" type="password" placeholder="Heslo"
+                autocomplete="current-password" required>
             <button type="submit" class="submit-btn">Přihlásit se</button>
         </form>
 
+        <form class="scan-login-form" @submit.prevent="scanLogin">
+            <label for="scan-login">Přihlášení pomocí skeneru</label>
+            <input id="scan-login" v-model="loginCode" placeholder="Kód pro přihlášení" autofocus autocomplete="off"
+                class="scan-login" type="text" @input="scanLogin">
+        </form>
+    </div>
 </template>
 
 <script setup lang="ts">
@@ -24,18 +31,33 @@ const formData = ref<LoginData>({
     password: ''
 });
 
+const loginCode = ref<string>('');
+const barcodeRegex = /^[A-F0-9]{32}$/;
+
 const emits = defineEmits<{
-    login: [LoginData]
+    login: [LoginData],
+    scanLogin: [string]
 }>();
 
 const login = () => {
     emits('login', formData.value);
 }
 
+const scanLogin = () => {
+    const code = loginCode.value.trim().toUpperCase();
+
+    if (!barcodeRegex.test(code)) {
+        return;
+    }
+
+    loginCode.value = '';
+    emits('scanLogin', code);
+};
+
 </script>
 
 <style scoped>
-.login-form {
+.login-wrapper {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -45,15 +67,39 @@ const login = () => {
     border-radius: 10px;
     gap: 2rem;
     width: 400px;
-    height: 450px;
+    height: 100%;
 }
 
-.login-header {
+.login-wrapper form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 1rem;
+}
+
+.login-wrapper form .login-header {
     width: 100%;
 }
-.login-header img{
+
+.login-wrapper form img {
     width: 350px;
     height: fit-content;
+}
+
+.login-wrapper .scan-login-form {
+    margin-top: 1rem;
+    gap: 0;
+    padding: 0;
+}
+
+label {
+    margin-bottom: 0.4rem;
+    width: 100%;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 500;
 }
 
 input {
@@ -70,15 +116,9 @@ input:focus {
     box-shadow: 0 0 10px 0 var(--color-primary);
 }
 
-
-
-
-
-
-
-
-
-
+input.scan-login {
+    margin-top: 0;
+}
 
 .submit-btn {
     position: relative;
