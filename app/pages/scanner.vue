@@ -1,6 +1,9 @@
 <template>
     <div class="wrapper">
-
+<div v-if="isLoading" class="loader-overlay">
+    <BarcodeLoader />
+</div>
+<button @click="syncData">Synchronizovat data</button>
         <button @click="showSuccessModal">Show success modal</button>
         <button @click="showWarningModal">Show Warning modal</button>
         <button @click="showAlertModal">Show alert modal</button>
@@ -51,6 +54,8 @@
 import ScanningAlertModal from '~/components/ScanningAlertModal.vue';
 import ScanningSuccessModal from '~/components/ScanningSuccessModal.vue';
 import ScanningWarningModal from '~/components/ScanningWarningModal.vue';
+import { syncOrdersForAllEshops } from '../api/order.api';
+import BarcodeLoader from '~/components/BarcodeLoader.vue';
 
 type scannedPackage = {
     packageNo: string,
@@ -58,6 +63,8 @@ type scannedPackage = {
     orderDate: Date,
     scanDate: Date
 };
+
+const isLoading = ref<boolean>(true);
 
 const eshopStore = useSelectedEshop();
 
@@ -101,6 +108,10 @@ const packages: scannedPackage[] = [
     }
 ]
 
+const syncData = async () => {
+    const result = await syncOrdersForAllEshops()
+    console.log('Sync result: ', result);
+};
 
 
 const showSuccessModal = async () => {
@@ -154,6 +165,12 @@ const closeModal = () => {
     flex-direction: column;
     justify-content: center;
     align-items: center;
+}
+
+.barcode-wrapper{
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .overlay {
@@ -322,5 +339,18 @@ a.search-btn {
     height: 100%;
     background-color: rgba(0, 0, 0, 0.1);
     transition: background-color 0.3s ease-in-out;
+}
+
+.loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(6px);
 }
 </style>

@@ -6,8 +6,6 @@ export default defineEventHandler(async (event) => {
     password: string;
   };
 
-  console.log('API')
-
   try {
     const body = await readBody<LoginData>(event);
     const user = await authenticateByPassword(body.username, body.password);
@@ -20,7 +18,7 @@ export default defineEventHandler(async (event) => {
       });
     }
 
-    replaceUserSession(event, {
+    await replaceUserSession(event, {
       user: {
         uuid: user.uuid,
         username: user.username,
@@ -28,20 +26,16 @@ export default defineEventHandler(async (event) => {
       },
     });
 
-    console.log('API')
-
     return {
       success: true,
       message: "Uživatel úspěšně přihlášen.",
     };
 
   } catch (error) {
-    console.log(error);
-    throw error;
-/*     throw createError({
+     throw createError({
       statusCode: 500,
       statusMessage: "Internal server error.",
       cause: error,
-    }); */
+    }); 
   }
 });

@@ -270,25 +270,27 @@ Full order API response.
 */
 
 export type LocalDbOrder = {
-    uuid: number,
+  uuid: number;
 
-    externalId: number,
-    orderNumber: number,
-    
-    shipmentNumber: string | null,
+  externalId: number;
+  orderNumber: number;
 
-    customerName: string,
-    customerEmail: string,
-    customerTel: string,
-    
-    invoiceUrl: string | null,
-    
-    scanned: boolean,
-    userId: string | null,
-    
-    orderDate: Date,
-    scanDate: Date | null,
-    
-    createdAt: Date,
-    updatedAt: Date
+  shipmentNumber: string | null;
+
+  customerName: string;
+  customerEmail: string;
+  customerTel: string;
+
+  invoiceUrl: string | null;
+
+  scanned: boolean;
+  userId: string | null;
+
+  orderDate: Date;
+  scanDate: Date | null;
+
+  shipLabelPrinted: boolean | null;
+
+  createdAt: Date;
+  updatedAt: Date;
 };

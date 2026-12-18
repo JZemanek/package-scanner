@@ -1,40 +1,40 @@
 import database from "~~/server/utils/db";
 
-/* export const findLastSyncByEshopId = (eshopId: string): number => {
+export const findLastSyncByEshopId = async (eshopId: string): Promise<Date> => {
   const query = `
-    SELECT last_successful_sync AS lastSync
-    FROM sync_state
-    WHERE eshop_id = ?
+        SELECT last_successfull_sync AS "lastSync"
+        FROM sync_state
+        WHERE eshop_id = $1
     `;
 
-  const result = database.prepare(query).get(eshopId);
+  const result = await database.query<{
+    lastSync: Date | null;
+  }>(query, [eshopId]);
 
-  if (result === undefined) {
+  const row = result.rows[0];
+
+  if (row === undefined) {
     throw new Error(`Nenalezen záznam synchronizace! Eshop ID: ${eshopId}`);
   }
 
-  if (typeof result.lastSync !== "number") {
+  if (!(row.lastSync instanceof Date)) {
     throw new Error("Neplatná hodnota poslední synchronizace!");
   }
 
-  return Number(result.lastSync);
-}; */
+  return row.lastSync;
+};
 
-/* export const updateSync = (eshopId: string, newSyncUnix: number): void => {
+export const updateSyncState = async (eshopId: string, newSyncDate: Date) => {
   const query = `
         UPDATE sync_state
-        SET last_successful_sync = ?,
+        SET last_successfull_sync = $1,
             updated_at = CURRENT_TIMESTAMP
-        WHERE eshop_id = ?
+        WHERE eshop_id = $2
     `;
 
-  const stmt = database.prepare(query);
-  const result = stmt.run(newSyncUnix, eshopId);
+  const result = await database.query(query, [newSyncDate, eshopId]);
 
-  if (result.changes !== 1) {
-    throw new Error(
-      `Chyba při aktualizaci synchronizace. Eshop ID: ${eshopId}`
-    );
+  if (result.rowCount !== 1) {
+    throw new Error("Nepodařilo se aktualizovat záznam synchronizace.");
   }
 };
- */
