@@ -1,5 +1,13 @@
-import { DatabaseSync } from "node:sqlite";
-const database = new DatabaseSync("../data/database.db");
-database.exec("PRAGMA journal_mode = WAL;");
-database.exec("PRAGMA busy_timeout = 5000;");
+import { Pool } from "pg";
+
+const database = new Pool({
+    max: 3,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+});
+
+database.on("error", (error) => {
+    console.error("PostgreSQL connection error:", error);
+});
+
 export default database;
