@@ -19,7 +19,8 @@ export const saveOrdersList = async (ordersList: SyncOrderDbData[]) => {
         delivery_method_id
     )
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-    ON CONFLICT (eshop_id, order_number) DO NOTHING;
+    ON CONFLICT (eshop_id, order_number, tracking_number)
+DO NOTHING;
 `;
 
   let failedOrders = 0;
@@ -34,7 +35,7 @@ export const saveOrdersList = async (ordersList: SyncOrderDbData[]) => {
       order.invoiceUrl,
       order.orderDate,
       order.trackingNumber,
-      order.deliveryMethodId
+      order.deliveryMethodId,
     ];
 
     try {
@@ -53,4 +54,24 @@ export const saveOrdersList = async (ordersList: SyncOrderDbData[]) => {
     }
   }
   return failedOrders;
+};
+
+export const findOrderByTrackingNumberAndEshopId = async (
+  trackingNumber: string,
+  eshopId: string,
+) => {
+  const query = `SELECT
+        eshop_id AS 'eshopId',
+        order_number AS 'orderNumber',
+        customer_name AS 'customerName',
+        customer_email AS 'customerEmail',
+        customer_tel AS 'customerTel',
+        invoice_url AS invoiceUrl,
+        order_date AS orderDate,
+        tracking_number AS trackingNumber,
+        delivery_method_id AS deliveryMethodId
+        WHERE (eshop_id = $1 AND tracking_number = $2);
+  `;
+
+
 };

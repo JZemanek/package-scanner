@@ -1,7 +1,7 @@
-import type { UserCreate } from "~~/shared/user.type";
+import type { UserCreate } from "~~/shared/user.type.ts";
 import argon2 from "argon2";
-import type { CreateUserDbData } from "../types/user.type";
-import { addNewUser } from "../repositories/user.repo";
+import type { CreateUserDbData } from "../types/user.type.ts";
+import { addNewUser } from "../repositories/user.repo.ts";
 
 export const createNewUser = async (
   data: UserCreate,

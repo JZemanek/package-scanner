@@ -1,8 +1,8 @@
 import type {
   CreateUserDbData,
   UserFullDbData,
-} from "~~/server/types/user.type";
-import database from "../utils/db";
+} from "~~/server/types/user.type.ts";
+import database from "../utils/db.ts";
 
 export const findUserByUsername = async (
   username: string,

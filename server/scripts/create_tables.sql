@@ -9,6 +9,10 @@ DROP TABLE IF EXISTS users;
 
 DROP TABLE IF EXISTS eshops;
 
+DROP TABLE IF EXISTS deliveries;
+
+DROP TABLE IF EXISTS statuses;
+
 -- USERS
 CREATE TABLE
     IF NOT EXISTS users (
@@ -75,6 +79,16 @@ CREATE TABLE
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (eshop_id) REFERENCES eshops (uuid) ON DELETE CASCADE
     );
+
+-- STATUSES
+CREATE TABLE 
+    IF NOT EXISTS statuses (
+        uuid UUID PRIMARY KEY NOT NULL,
+        id INTEGER NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        is_completed BOOLEAN NOT NULL DEFAULT FALSE,
+        UNIQUE (uuid, id)
+    ) 
 
 -- INDEXES
 CREATE INDEX IF NOT EXISTS idx_orders_shipment_number ON orders (shipment_number);

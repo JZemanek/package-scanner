@@ -1,9 +1,11 @@
 <template>
     <div class="wrapper">
-<div v-if="isLoading" class="loader-overlay">
-    <BarcodeLoader />
-</div>
-<button @click="syncData">Synchronizovat data</button>
+        <div v-if="isLoading || isSyncing" class="loader-overlay">
+            <BarcodeLoader v-if="isLoading" />
+            <SyncingLoader v-if="isSyncing" />
+        </div>
+        <button @click="syncStatuses">Synchonizovat stavy</button>
+        <button @click="syncData">Synchronizovat data</button>
         <button @click="showSuccessModal">Show success modal</button>
         <button @click="showWarningModal">Show Warning modal</button>
         <button @click="showAlertModal">Show alert modal</button>
@@ -56,6 +58,8 @@ import ScanningSuccessModal from '~/components/ScanningSuccessModal.vue';
 import ScanningWarningModal from '~/components/ScanningWarningModal.vue';
 import { syncOrdersForAllEshops } from '../api/order.api';
 import BarcodeLoader from '~/components/BarcodeLoader.vue';
+import SyncingLoader from '~/components/SyncingLoader.vue';
+import { SyncStatusesFromAllEshops } from '~/api/status.api';
 
 type scannedPackage = {
     packageNo: string,
@@ -64,7 +68,8 @@ type scannedPackage = {
     scanDate: Date
 };
 
-const isLoading = ref<boolean>(true);
+const isLoading = ref<boolean>(false);
+const isSyncing = ref<boolean>(false);
 
 const eshopStore = useSelectedEshop();
 
@@ -109,8 +114,29 @@ const packages: scannedPackage[] = [
 ]
 
 const syncData = async () => {
-    const result = await syncOrdersForAllEshops()
-    console.log('Sync result: ', result);
+    try {
+        isSyncing.value = true;
+        const result = await syncOrdersForAllEshops();
+        console.log('Sync orders result: ', result);
+
+    } catch (error) {
+        throw new Error('Error');
+    } finally {
+        isSyncing.value = false;
+    }
+};
+
+const syncStatuses = async () => {
+    try {
+        isSyncing.value = true;
+                const result = await SyncStatusesFromAllEshops();
+        console.log('Sync result: ', result);
+
+    } catch (error) {
+        throw new Error('Error');
+    } finally {
+        isSyncing.value = false;
+    }
 };
 
 
@@ -167,7 +193,7 @@ const closeModal = () => {
     align-items: center;
 }
 
-.barcode-wrapper{
+.barcode-wrapper {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -326,7 +352,7 @@ a.search-btn {
     background-color: var(--color-primary-alpha);
 }
 
-.today-packages-table tbody tr{
+.today-packages-table tbody tr {
     position: relative;
 }
 
