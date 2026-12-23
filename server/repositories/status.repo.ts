@@ -23,3 +23,19 @@ export const saveStatusList = async (statusList: Status[]): Promise<void> => {
     }
   }
 };
+
+export const findAllStatuses = async (): Promise<Status[]> => {
+  const query = `SELECT uuid, id, name, is_completed AS isCompleted FROM statuses;`;
+
+  const result = await database.query(query);
+
+  const statuses: Status[] = result.rows.map((row) => {
+    return {
+      uuid: row,
+      id: row.id,
+      name: row.name,
+      isCompleted: row.isCompleted,
+    };
+  });
+  return statuses;
+};

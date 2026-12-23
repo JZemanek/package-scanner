@@ -294,3 +294,48 @@ export type LocalDbOrder = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+export type OrderTableResponse = {
+  orderNo: string;
+  customerName: string;
+  customerEmail: string;
+  customerTel: string;
+  delivery: {
+    uuid: string;
+    name: string;
+  };
+  shipmentNo: string | null;
+  orderDate: string;
+  scanDate: string | null;
+  scannedBy: string | null;
+  scanned: boolean;
+  eshop: {
+    uuid: string;
+    name: string;
+    shortcut: string;
+    color: string;
+  };
+  status: {
+    uuid: string;
+    name: string;
+  };
+};
+
+export type OrderFilter = {
+  uuid?: string;
+  orderNumber?: number;
+
+  shipmentNumber?: string | null;
+  deliveryId?: string;
+
+  customerName?: string;
+  customerEmail?: string;
+  customerTel?: string;
+
+  scanned: string;
+  scannedBy?: string;
+
+  eshopId?: string;
+
+  status?: string;
+};

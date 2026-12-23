@@ -14,15 +14,15 @@
     --color-alert: #ef4444;
 }
 
-html[data-eshop='0'] {
-    --color-primary: #FFC30B;
-    --color-primary-alpha: rgba(255, 194, 11, 0.2);
+/* html[data-eshop='id eshopu'] {
+    --color-primary: #ffc20b;
+    --color-primary-alpha: #ffc20b33;
 }
 
-html[data-eshop='1'] {
-    --color-primary: #63110E;
-    --color-primary-alpha: rgba(99, 17, 14, 0.2)
-}
+html[data-eshop='id dalšího eshopu'] {
+    --color-primary: #63110e;
+    --color-primary-alpha: #63110e33
+} */
 
 * {
     margin: 0;

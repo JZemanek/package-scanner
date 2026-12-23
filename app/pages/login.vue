@@ -20,7 +20,9 @@ definePageMeta({
 
 const login = async (data: LoginData) => {
 await loginByUsernameApi(data);
+
 };
+
 </script>
 
 <style scoped>

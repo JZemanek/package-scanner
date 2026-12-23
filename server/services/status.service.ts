@@ -1,5 +1,5 @@
 import { Status } from "~~/shared/status.type";
-import { saveStatusList } from "../repositories/status.repo";
+import { findAllStatuses, saveStatusList } from "../repositories/status.repo";
 import { findAllEshops } from "../repositories/eshop.repo";
 import { syncStatuses } from "../clients/eshop-rychle.client";
 
@@ -18,4 +18,8 @@ export const createStatusesByList = async () => {
       });
     }
   }
+};
+
+export const getAllStatuses = async ():Promise<Status[]> => {
+  return await findAllStatuses();
 };

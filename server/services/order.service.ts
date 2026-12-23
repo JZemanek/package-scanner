@@ -1,23 +1,32 @@
 /* import { getOrdersByAfterAndOffsetFromVk } from "../clients/eshop-rychle.client";
-import { findLastSyncByEshopId } from "../repositories/sync.repo";
+import { findLastSyncByuuid } from "../repositories/sync.repo";
 
-export const syncOrders = async (eshopId: string) => {
+export const syncOrders = async (uuid: string) => {
     let offset = 0;
-    const lastSync = findLastSyncByEshopId(eshopId);
+    const lastSync = findLastSyncByuuid(uuid);
 
     let orders = await getOrdersByAfterAndOffsetFromVk(lastSync, offset);
 
     
 } */
 
+import { OrderTableResponse } from "~~/shared/order.type";
 import { getOrdersByAfterAndOffset } from "../clients/sync-orders.client";
-import { findAllEshops } from "../repositories/eshop.repo";
+import {
+  findAllEshops,
+  findIfEshopExistsById,
+} from "../repositories/eshop.repo";
+import {
+  findAllOrdersForTable,
+  findOrderByTrackingNumberAndEshopId,
+} from "../repositories/order.repo";
 import {
   findLastSyncByEshopId,
   updateSyncState,
 } from "../repositories/sync.repo";
 
 import { setTimeout } from "node:timers/promises";
+import { findIfDeliveryExistsByDeliveryIdAndEshopId } from "../repositories/delivery.repo";
 
 export const SyncOrders = async () => {
   const eshops = await findAllEshops();
@@ -26,14 +35,14 @@ export const SyncOrders = async () => {
   for (const eshop of eshops) {
     try {
       const lastSync = Math.floor(
-        (await findLastSyncByEshopId(eshop.eshopId)).getTime() / 1000,
+        (await findLastSyncByEshopId(eshop.uuid)).getTime() / 1000,
       );
 
       const syncStartedAt = new Date();
 
-      await syncOrdersFromEshop(lastSync, eshop.eshopId, eshop.shortcut);
+      await syncOrdersFromEshop(lastSync, eshop.uuid, eshop.shortcut);
 
-      await updateSyncState(eshop.eshopId, syncStartedAt);
+      await updateSyncState(eshop.uuid, syncStartedAt);
     } catch (error) {
       failedEshops.push(eshop.shortcut);
 
@@ -49,7 +58,7 @@ export const SyncOrders = async () => {
 
 const syncOrdersFromEshop = async (
   lastSync: number,
-  eshopId: string,
+  uuid: string,
   eshopShortcut: string,
 ) => {
   let isCompleted = false;
@@ -60,7 +69,7 @@ const syncOrdersFromEshop = async (
     const result = await getOrdersByAfterAndOffset(
       lastSync,
       offset,
-      eshopId,
+      uuid,
       eshopShortcut,
     );
 
@@ -89,4 +98,42 @@ export const isOrderDeliveryMethodPpl = (methodId: string): boolean => {
     return true;
   }
   return false;
+};
+
+export const getOrdersForTable = async (): Promise<OrderTableResponse[]> => {
+  return await findAllOrdersForTable();
+};
+
+export const getPplOrder = async (
+  trackingNo: string,
+  eshopId: string
+) => {
+  // Check ppl regex
+const pplRegex = /^\d{11}-\d{5}$/;
+
+if (!pplRegex.test(trackingNo)) {
+  
+  /* throw createError({
+    statusCode: 400,
+    statusMessage: `Wrong format. Tracking number ${trackingNo} is not supported!`,
+    message: "Nepodporovaný formát sledovacího čísla.",
+  }); */
+}
+  console.log('Eshop id: ', eshopId);
+  // Check if eshop exists
+  if (!(await findIfEshopExistsById(eshopId))) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: `Not found eshop with eshopId ${eshopId}`,
+      message:
+        "Chyba při kontrole eshopu. Nepodařilo se najít existující eshop.",
+    });
+  }
+
+  const order: OrderTableResponse = await findOrderByTrackingNumberAndEshopId(
+    trackingNo,
+    eshopId
+  );
+
+  return order;
 };

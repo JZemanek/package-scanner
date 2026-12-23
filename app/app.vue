@@ -4,15 +4,25 @@
     </NuxtLayout>
 </template>
 <script setup lang="ts">
-import { useSelectedEshop } from './stores/SelectedEshop.store';
+import { useEshopsStore } from './stores/Eshops.store';
 
 
 
-const eshopStore = useSelectedEshop();
+const eshopStore = useEshopsStore();
 
-useHead({
-    htmlAttrs: {
-        "data-eshop": computed(() => String(eshopStore.getEshopId()))
-    }
+useHead(() => {
+    const eshop = eshopStore.getEshopData();
+
+    return {
+        htmlAttrs: {
+            "data-eshop": eshop?.uuid,
+            style: {
+                "--color-primary": eshop?.color,
+                "--color-primary-alpha": eshop?.color
+                    ? `${eshop.color}33`
+                    : undefined,
+            }
+        }
+    };
 });
 </script>
