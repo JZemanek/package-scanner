@@ -1,9 +1,11 @@
 <template>
     <div class="wrapper">
-<div v-if="isLoading" class="loader-overlay">
-    <BarcodeLoader />
-</div>
-<button @click="syncData">Synchronizovat data</button>
+        <div v-if="isLoading || isSyncing" class="loader-overlay">
+            <BarcodeLoader v-if="isLoading" />
+            <SyncingLoader v-if="isSyncing" />
+        </div>
+        <button @click="syncStatuses">Synchonizovat stavy</button>
+        <button @click="syncData">Synchronizovat data</button>
         <button @click="showSuccessModal">Show success modal</button>
         <button @click="showWarningModal">Show Warning modal</button>
         <button @click="showAlertModal">Show alert modal</button>
@@ -20,7 +22,7 @@
             </div>
             <div class="input-mode-wrapper">
                 <input id="shipment-code-input" ref="shipmentInput" v-model="shipmentNumber" type="text"
-                    name="shipment-code" placeholder="Kód zásilky" autofocus @input="console.log('INPUT')">
+                    name="shipment-code" placeholder="Kód zásilky" autofocus="true" @input="checkShipment(shipmentNumber !!)">
                 <button class="search-btn" :style="isManualSearch === false ? 'display: none' : ''">Hledat</button>
             </div>
         </div>
@@ -54,8 +56,14 @@
 import ScanningAlertModal from '~/components/ScanningAlertModal.vue';
 import ScanningSuccessModal from '~/components/ScanningSuccessModal.vue';
 import ScanningWarningModal from '~/components/ScanningWarningModal.vue';
-import { syncOrdersForAllEshops } from '../api/order.api';
+import { returnOrderByTrackingNoAndEshopId, syncOrdersForAllEshops } from '../api/order.api';
 import BarcodeLoader from '~/components/BarcodeLoader.vue';
+import SyncingLoader from '~/components/SyncingLoader.vue';
+import { returnAllStatuses, SyncStatusesFromAllEshops } from '~/api/status.api';
+import type { Status } from '~~/shared/status.type';
+import type { EshopResponse } from '~~/shared/eshop.type';
+import type { Delivery } from '~~/shared/delivery.type';
+import type { OrderTableResponse } from '~~/shared/order.type';
 
 type scannedPackage = {
     packageNo: string,
@@ -64,9 +72,8 @@ type scannedPackage = {
     scanDate: Date
 };
 
-const isLoading = ref<boolean>(true);
-
-const eshopStore = useSelectedEshop();
+const isLoading = ref<boolean>(false);
+const isSyncing = ref<boolean>(false);
 
 const isManualSearch = ref<boolean>(false);
 
@@ -81,36 +88,44 @@ const isAlertShow = ref<boolean>(false);
 const isSuccessShow = ref<boolean>(false);
 const isStatusWarnShow = ref<boolean>(false);
 
-const packages: scannedPackage[] = [
-    {
-        packageNo: 'DE978546132',
-        orderNo: 89745678,
-        orderDate: new Date('5.12.2026 13:45'),
-        scanDate: new Date('10.12.2026 9:28')
-    },
-    {
-        packageNo: 'DE978546132',
-        orderNo: 89745678,
-        orderDate: new Date('5.12.2026 13:45'),
-        scanDate: new Date('10.12.2026 9:28')
-    },
-    {
-        packageNo: 'DE978546132',
-        orderNo: 89745678,
-        orderDate: new Date('5.12.2026 13:45'),
-        scanDate: new Date('10.12.2026 9:28')
-    },
-    {
-        packageNo: 'DE978546132',
-        orderNo: 89745678,
-        orderDate: new Date('5.12.2026 13:45'),
-        scanDate: new Date('10.12.2026 9:28')
-    }
-]
+const pplRegex = /^\d{11}-\d{5}$/;
+const czechPostRegex = /^[A-Z]{2}\d{10}[A-Z]$/;
+
+const eshopStore = useEshopsStore();
+
+const selectedEshop = computed<EshopResponse>(
+    () => eshopStore.getEshopData()
+);
+
+const packages: scannedPackage[] = []
+const statuses = ref<Status[]>([]);
+const deliveries = ref<Delivery[]>([]);
+
 
 const syncData = async () => {
-    const result = await syncOrdersForAllEshops()
-    console.log('Sync result: ', result);
+    try {
+        isSyncing.value = true;
+        const result = await syncOrdersForAllEshops();
+        console.log('Sync orders result: ', result);
+
+    } catch (error) {
+        throw new Error('Error');
+    } finally {
+        isSyncing.value = false;
+    }
+};
+
+const syncStatuses = async () => {
+    try {
+        isSyncing.value = true;
+        const result = await SyncStatusesFromAllEshops();
+        console.log('Sync result: ', result);
+
+    } catch (error) {
+        throw new Error('Error');
+    } finally {
+        isSyncing.value = false;
+    }
 };
 
 
@@ -154,6 +169,75 @@ const closeModal = () => {
     shipmentNumber.value = '';
 };
 
+const findRightDelivery = (code: string) => {
+    const checkCode = code.trim().toUpperCase();
+    // return 0 or 1 where 0 = czech post and 1 = ppl
+    console.log(checkCode);
+    if (true) {
+        return 1;
+    } else if (czechPostRegex.test(checkCode)) {
+        return 0;
+    } else {
+        return null;
+    };
+};
+
+const checkShipment = async (code: string) => {
+    try {
+        isLoading.value = true;
+        console.log('Code: ', code)
+        const delivery = findRightDelivery(code);
+
+        if (delivery === null) {
+            // save problem to log and throw error
+            throw new Error('Delivery not found!')
+        }
+
+        if (Number(delivery) === 0) {
+            // find by czech půost api
+        } else if (Number(delivery) === 1) {
+            const trackingNo = code.split('-')[0]!!.trim();
+            // find in db order with this tracking no.
+            const orderResult = await returnOrderByTrackingNoAndEshopId(selectedEshop.value.uuid, trackingNo);
+
+            if(orderResult.scanned === true){
+                showAlertModal();
+                return;
+            }
+
+            // Check actual status of the order by finding right order with eshop-rychle api with parameters before and after. Use one second before and one second after the order date
+            if (!checkOrderStatus(orderResult)) {
+                showWarningModal();
+                return;
+            } else if (checkOrderStatus(orderResult)) {
+                showSuccessModal();
+                return;
+            }
+        }
+
+    } catch (error) {
+        throw error;
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+const checkOrderStatus = (order: OrderTableResponse): boolean => {
+    const status = order.status.uuid;
+    
+    if (status !== '18128304-85b7-11ec-92ce-55226c943137') {
+        return false;
+    }
+    return true;
+};
+
+onMounted(async () => {
+if(statuses.value.length === 0){
+    statuses.value = await returnAllStatuses();
+}
+
+console.log(statuses.value)
+});
 
 </script>
 
@@ -167,7 +251,7 @@ const closeModal = () => {
     align-items: center;
 }
 
-.barcode-wrapper{
+.barcode-wrapper {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -326,7 +410,7 @@ a.search-btn {
     background-color: var(--color-primary-alpha);
 }
 
-.today-packages-table tbody tr{
+.today-packages-table tbody tr {
     position: relative;
 }
 

@@ -8,7 +8,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "create-admin": "node --env-file=.env --import tsx ./app/scripts/create-admin.ts"
+    "create-admin": "node --env-file=.env --import tsx ./server/scripts/create-admin.ts"
   },
   "dependencies": {
     "@nuxt/eslint": "^1.17.0",

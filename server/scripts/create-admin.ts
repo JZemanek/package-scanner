@@ -1,7 +1,7 @@
 import { input, password } from "@inquirer/prompts";
-import { createNewUser } from "../services/user.service";
-import database from "../utils/db";
-import type { UserCreate } from "../../shared/user.type";
+import { createNewUser } from "../services/user.service.ts";
+import database from "../utils/db.ts";
+import type { UserCreate } from "../../shared/user.type.ts";
 
 const createAdmin = async (): Promise<void> => {
     console.log('Script start')
@@ -26,9 +26,9 @@ const createAdmin = async (): Promise<void> => {
     }
 
     const data: UserCreate = {
-      fullName: fullName,
-      username: username,
-      password: userPassword,
+      fullName: fullName.toString(),
+      username: username.toString(),
+      password: userPassword.toString(),
       role: "admin",
       barcode: null,
     };

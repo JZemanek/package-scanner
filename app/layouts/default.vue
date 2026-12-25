@@ -1,7 +1,6 @@
-import { NavbarMenu, Html } from '../../.nuxt/components';
 <template>
     <div>
-        <NavbarMenu />
+        <NavbarMenu  />
         <div class="wrapper">
             <slot />
         </div>
@@ -9,6 +8,12 @@ import { NavbarMenu, Html } from '../../.nuxt/components';
 </template>
 
 <script setup lang="ts">
+
+const eshopStore = useEshopsStore();
+
+await callOnce("eshops", async () => eshopStore.loadEshops());
+eshopStore.setEshopData(eshopStore.eshopsList[0] !!);
+
 </script>
 
 <style scoped>

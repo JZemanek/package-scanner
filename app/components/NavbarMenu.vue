@@ -13,25 +13,38 @@
             </li>
         </ul>
         <div class="eshop-switch-wrapper">
-            <input id="switch-vk" type="radio" class="eshop-switch" name="eshop-select" checked @change="changeSelectedEshop(0)">
+            <template class="eshop-swicht-col" v-for="eshop in eshops" :key="eshop.uuid">
+                <input :id="`switch-${eshop.shortcut.toLowerCase()}`" type="radio" class="eshop-switch"
+                    name="eshop-select" :selected="eshop.uuid === selectedEshop?.uuid"
+                    @change="changeSelectedEshop(eshop)">
+                <label :for="`switch-${eshop.shortcut.toLowerCase()}`" class="switch-label">{{ eshop.name }}</label>
+            </template>
+            <!--             <input id="switch-vk" type="radio" class="eshop-switch" name="eshop-select" checked
+                @change="changeSelectedEshop(0)">
             <label for="switch-vk" class="switch-label">Včelí krámek</label>
 
-            <input id="switch-fs" type="radio" class="eshop-switch" name="eshop-select" @change="changeSelectedEshop(1)">
-            <label for="switch-fs" class="switch-label">Formy svíčky</label>
+            <input id="switch-fs" type="radio" class="eshop-switch" name="eshop-select"
+                @change="changeSelectedEshop(1)">
+            <label for="switch-fs" class="switch-label">Formy svíčky</label> -->
         </div>
     </nav>
 </template>
 
 <script setup lang="ts">
-const eshopStore = useSelectedEshop();
+import type { EshopResponse } from '~~/shared/eshop.type';
 
-const changeSelectedEshop = (eshopId: number) => {
-    if(eshopId !== 0 && eshopId !== 1){
-        return;
-    }
-    eshopStore.setEshopId(eshopId);
+const eshopStore = useEshopsStore();
+const eshops = ref<EshopResponse[]>(eshopStore.getAllEshops());
+const selectedEshop = ref<EshopResponse>(eshopStore.getEshopData());
+
+const changeSelectedEshop = (data: EshopResponse) => {
+    eshopStore.setEshopData(data);
+    console.log(data.name)
 }
 
+
+
+console.log(eshops.value)
 </script>
 
 <style scoped>
@@ -122,25 +135,25 @@ const changeSelectedEshop = (eshopId: number) => {
         cursor: pointer;
     }
 
-    .eshop-switch#switch-vk + .switch-label{
-       border: 1px solid rgba(255,194,11,0.2); 
-       background-color: rgba(255,194,11,0.2);
-       border-top-right-radius: 0;
-       border-bottom-right-radius: 0;
+    .eshop-switch#switch-vk+.switch-label {
+        border: 1px solid rgba(255, 194, 11, 0.2);
+        background-color: rgba(255, 194, 11, 0.2);
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
     }
 
     .eshop-switch#switch-fs+.switch-label {
-        border: 1px solid rgba(99, 17, 14,0.2);
-        background-color: rgba(99, 17, 14,0.4);
+        border: 1px solid rgba(99, 17, 14, 0.2);
+        background-color: rgba(99, 17, 14, 0.4);
         border-top-left-radius: 0;
         border-bottom-left-radius: 0;
     }
 
-    .eshop-switch#switch-vk:checked + .switch-label {
+    .eshop-switch#switch-vk:checked+.switch-label {
         background-color: var(--color-primary-vk);
     }
 
-    .eshop-switch#switch-fs:checked + .switch-label {
+    .eshop-switch#switch-fs:checked+.switch-label {
         background-color: var(--color-primary-fs);
         color: #FFFFFF;
     }

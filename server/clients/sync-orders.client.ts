@@ -30,9 +30,12 @@ export const getOrdersByAfterAndOffset = async (
 ) => {
   try {
     const shortcut = eshopShortcut.toUpperCase();
-
+    
     const apiUrl = process.env[`NUXT_API_URL_${shortcut}`];
     const apiToken = process.env[`NUXT_API_TOKEN_${shortcut}`];
+
+    console.log('API URL: ', apiUrl);
+    console.log('API Token: ', apiToken);
 
     if (!apiUrl || !apiToken) {
       throw new Error(`Chybí API konfigurace e-shopu ${shortcut}.`);

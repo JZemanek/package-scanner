@@ -105,7 +105,7 @@ label {
 input {
     padding: 0.6rem 0.8rem;
     border-radius: 50px;
-    border: 1px solid var(--color-primary);
+    border: 1px solid #ffc20b;
     background-color: transparent;
     outline: none;
     font-size: 1.1rem;
@@ -113,7 +113,7 @@ input {
 }
 
 input:focus {
-    box-shadow: 0 0 10px 0 var(--color-primary);
+    box-shadow: 0 0 10px 0 #ffc20b;
 }
 
 input.scan-login {
@@ -124,10 +124,10 @@ input.scan-login {
     position: relative;
     background-color: transparent;
     padding: 0.6rem 0.8rem;
-    border: 1px solid var(--color-primary);
+    border: 1px solid #ffc20b;
     border-radius: 10px;
-    box-shadow: 0 0 5px 0 var(--color-primary);
-    color: var(--color-primary);
+    box-shadow: 0 0 5px 0 #ffc20b;
+    color: #ffc20b;
     width: fit-content;
     cursor: pointer;
     font-size: 1.2rem;
@@ -147,7 +147,7 @@ input.scan-login {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: var(--color-primary);
+    background-color: #ffc20b;
     border-radius: 10px;
     transform-origin: left bottom;
     transform: scaleX(0);

@@ -6,8 +6,20 @@ export type Eshop = {
   updatedAt: string;
 };
 
-export type EshopCreate = {
+/* export type EshopCreate = {
   eshopName: string;
   eshopColor: string;
-  shortcut: string
+  shortcut: string;
+};
+ */
+export type EshopResponse = {
+  uuid: string;
+  name: string;
+  color: string;
+  shortcut: string;
+};
+
+export type FilterEshop = {
+  uuid: string;
+  name: string;
 };
